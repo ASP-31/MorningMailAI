@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MorningMail AI - Daily Digest Dashboard</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌅</text></svg>">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="glass-bg"></div>
+    
+    <!-- Top Header Navigation -->
+    <header class="header">
+        <div class="brand">
+            <span class="logo-icon">🌅</span>
+            <div class="brand-text">
+                <h1>MorningMail AI</h1>
+                <p>Intelligent Email Digest Assistant</p>
+            </div>
+        </div>
+        
+        <div class="connection-bar">
+            <!-- Gmail OAuth Status Badge -->
+            <div id="gmail-status-badge" class="badge status-badge disconnected">
+                <i class="fa-brands fa-google"></i>
+                <span id="gmail-status-text">Checking Gmail Connection...</span>
+            </div>
+            
+            <button id="gmail-connect-btn" class="btn btn-primary btn-sm btn-glow">
+                <i class="fa-solid fa-link"></i> Link Gmail
+            </button>
+            <button id="gmail-disconnect-btn" class="btn btn-danger btn-sm hide">
+                <i class="fa-solid fa-unlink"></i> Disconnect
+            </button>
+        </div>
+    </header>
+
+    <main class="main-container">
+        
+        <!-- ROW 1: Statistics and Overview Cards -->
+        <section class="metrics-grid">
+            <div class="metric-card glass">
+                <div class="card-icon violet"><i class="fa-solid fa-envelope-open"></i></div>
+                <div class="card-data">
+                    <span class="card-label">Emails Processed</span>
+                    <h2 id="metric-total">0</h2>
+                </div>
+            </div>
+            <div class="metric-card glass">
+                <div class="card-icon green"><i class="fa-solid fa-circle-check"></i></div>
+                <div class="card-data">
+                    <span class="card-label">Important Summaries</span>
+                    <h2 id="metric-important">0</h2>
+                </div>
+            </div>
+            <div class="metric-card glass">
+                <div class="card-icon gray"><i class="fa-solid fa-eye-slash"></i></div>
+                <div class="card-data">
+                    <span class="card-label">Filtered Distractions</span>
+                    <h2 id="metric-ignored">0</h2>
+                </div>
+            </div>
+            <div class="metric-card glass">
+                <div class="card-icon cyan"><i class="fa-solid fa-clock"></i></div>
+                <div class="card-data">
+                    <span class="card-label">Scheduled Time</span>
+                    <h2 id="metric-schedule">07:00</h2>
+                </div>
+            </div>
+        </section>
+
+        <!-- ROW 2: Primary Content Split Grid -->
+        <div class="content-split-grid">
+            
+            <!-- Left Side: Processed Emails Log -->
+            <section class="email-log-panel glass">
+                <div class="panel-header">
+                    <h2><i class="fa-solid fa-list-check"></i> Inbox Classification Log</h2>
+                    <div class="filters">
+                        <input type="text" id="email-search" placeholder="Search emails..." class="input-glass">
+                        <select id="email-category-filter" class="input-glass">
+                            <option value="All">All Categories</option>
+                            <option value="College">College</option>
+                            <option value="Career">Career</option>
+                            <option value="Orders">Orders</option>
+                            <option value="Banking">Banking</option>
+                            <option value="Personal">Personal</option>
+                            <option value="Security">Security</option>
+                            <option value="Travel">Travel</option>
+                            <option value="Updates">Updates</option>
+                            <option value="Unimportant">Filtered Out (Unimportant)</option>
+                        </select>
+                        <div class="btn-group">
+                            <button id="filter-all-btn" class="btn btn-filter active">All</button>
+                            <button id="filter-important-btn" class="btn btn-filter">Important</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="email-list-container">
+                    <div id="email-list-loading" class="list-placeholder hide">
+                        <i class="fa-solid fa-circle-notch fa-spin"></i> Loading email records...
+                    </div>
+                    <div id="email-list-empty" class="list-placeholder">
+                        <i class="fa-solid fa-envelope-open-text"></i> No emails processed yet. Connect Gmail and trigger a run!
+                    </div>
+                    <div id="email-list" class="email-list">
+                        <!-- Dynamic email items will be rendered here -->
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Right Side: Action Panel & WhatsApp Simulator -->
+            <div class="action-sidebar">
+                
+                <!-- Manual Trigger and Log Console -->
+                <section class="control-panel glass">
+                    <h2><i class="fa-solid fa-bolt"></i> Actions & Controls</h2>
+                    <p class="description-text">Trigger a check of your inbox right now and send the compiled digest.</p>
+                    
+                    <button id="trigger-digest-btn" class="btn btn-gradient btn-full btn-glow">
+                        <i class="fa-solid fa-play"></i> Trigger Daily Digest Now
+                    </button>
+                    
+                    <div id="console-output-container" class="console-container hide">
+                        <div class="console-header">
+                            <span><i class="fa-solid fa-terminal"></i> Execution Console</span>
+                            <button id="clear-console-btn" class="btn-text"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                        <pre id="console-output" class="console-body">Starting manual run...</pre>
+                    </div>
+                </section>
+                
+                <!-- WhatsApp Mobile Phone Simulator -->
+                <section class="whatsapp-simulator-panel glass">
+                    <h2><i class="fa-brands fa-whatsapp"></i> Live Digest Preview</h2>
+                    <div class="phone-mockup">
+                        <div class="phone-header">
+                            <div class="phone-camera"></div>
+                            <div class="phone-status-bar">
+                                <span>MorningMail AI</span>
+                                <span class="badge online">Active</span>
+                            </div>
+                        </div>
+                        <div class="phone-screen">
+                            <div class="whatsapp-chat-bg"></div>
+                            <div class="chat-messages-container" id="whatsapp-message-container">
+                                <div id="whatsapp-message-empty" class="chat-placeholder">
+                                    <i class="fa-brands fa-whatsapp"></i>
+                                    <p>No digest messages sent yet.</p>
+                                </div>
+                                <div id="whatsapp-message-bubble" class="whatsapp-bubble hide">
+                                    <div class="bubble-text" id="whatsapp-bubble-content">
+                                        <!-- WhatsApp text goes here -->
+                                    </div>
+                                    <span class="bubble-time" id="whatsapp-bubble-time">10:00 AM</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+            </div>
+        </div>
+
+        <!-- ROW 3: Tabbed User Preferences & Rule Customizations -->
+        <section class="preferences-panel glass">
+            <div class="tabs-nav">
+                <button class="tab-btn active" data-tab="tab-settings"><i class="fa-solid fa-sliders"></i> Digest settings</button>
+                <button class="tab-btn" data-tab="tab-rules"><i class="fa-solid fa-filter-list"></i> Override rules</button>
+                <button class="tab-btn" data-tab="tab-mutes"><i class="fa-solid fa-bell-slash"></i> Mute List</button>
+                <button class="tab-btn" data-tab="tab-history"><i class="fa-solid fa-history"></i> Run History</button>
+            </div>
+            
+            <div class="tab-content-container">
+                <!-- Tab 1: Core configuration settings -->
+                <div class="tab-content active" id="tab-settings">
+                    <form id="settings-form" class="settings-grid">
+                        <div class="form-group">
+                            <label for="pref-digest-time"><i class="fa-solid fa-clock"></i> Digest Send Time</label>
+                            <input type="text" id="pref-digest-time" class="input-glass" placeholder="07:00" required>
+                            <span class="help-text">HH:MM format in your configured timezone.</span>
+                        </div>
+                        <div class="form-group">
+                            <label for="pref-timezone"><i class="fa-solid fa-globe"></i> User Timezone</label>
+                            <input type="text" id="pref-timezone" class="input-glass" placeholder="Asia/Kolkata" required>
+                            <span class="help-text">Olson timezone identifier (e.g., Asia/Kolkata, America/New_York).</span>
+                        </div>
+                        <div class="form-group">
+                            <label for="pref-whatsapp-number"><i class="fa-brands fa-whatsapp"></i> WhatsApp Number</label>
+                            <input type="text" id="pref-whatsapp-number" class="input-glass" placeholder="+919876543210">
+                            <span class="help-text">Include country code prefix (e.g., +91 for India).</span>
+                        </div>
+                        <div class="form-group">
+                            <label for="pref-ai-provider"><i class="fa-solid fa-brain"></i> AI LLM Provider</label>
+                            <select id="pref-ai-provider" class="input-glass">
+                                <option value="gemini">Gemini (Google)</option>
+                                <option value="openai">OpenAI</option>
+                            </select>
+                            <span class="help-text">Requires the corresponding API Key to be configured in .env.</span>
+                        </div>
+                        <div class="form-group">
+                            <label for="pref-ai-model"><i class="fa-solid fa-microchip"></i> AI Model</label>
+                            <input type="text" id="pref-ai-model" class="input-glass" placeholder="gemini-1.5-flash">
+                            <span class="help-text">Model identifier string.</span>
+                        </div>
+                        <div class="form-group">
+                            <label for="pref-weather-location"><i class="fa-solid fa-cloud-sun"></i> Weather Location</label>
+                            <input type="text" id="pref-weather-location" class="input-glass" placeholder="Mumbai">
+                            <span class="help-text">City name to append a weather forecast summary in digest.</span>
+                        </div>
+                        <div class="form-group checkbox-group">
+                            <label class="checkbox-container">
+                                <input type="checkbox" id="pref-include-weather">
+                                <span class="checkmark"></span>
+                                Include Daily Weather Report
+                            </label>
+                        </div>
+                        <div class="form-group-full">
+                            <button type="submit" class="btn btn-primary btn-glow"><i class="fa-solid fa-save"></i> Save Configuration</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Tab 2: Custom priority override rules -->
+                <div class="tab-content" id="tab-rules">
+                    <div class="rules-management-split">
+                        <div class="rules-table-container">
+                            <h3>Active Rule Overrides</h3>
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Field</th>
+                                        <th>Matching Pattern</th>
+                                        <th>Forced Action</th>
+                                        <th class="col-actions">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="rules-table-body">
+                                    <!-- Dynamic rows loaded here -->
+                                </tbody>
+                            </table>
+                            <div id="rules-empty-state" class="table-placeholder">
+                                <i class="fa-solid fa-list-check"></i> No active rules. Feedback inputs will auto-generate rules.
+                            </div>
+                        </div>
+                        
+                        <div class="rules-form-container glass">
+                            <h3>Add Custom Override Rule</h3>
+                            <form id="rule-form">
+                                <div class="form-group">
+                                    <label for="rule-type">Match Area</label>
+                                    <select id="rule-type" class="input-glass" required>
+                                        <option value="sender">Sender Email/Domain</option>
+                                        <option value="subject">Subject Line Substring</option>
+                                        <option value="body">Email Body Substring</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="rule-pattern">Pattern Substring</label>
+                                    <input type="text" id="rule-pattern" class="input-glass" placeholder="e.g. notifications@github.com" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="rule-action">Force Classification</label>
+                                    <select id="rule-action" class="input-glass" required>
+                                        <option value="important">Important (Send to WhatsApp)</option>
+                                        <option value="unimportant">Unimportant (Mute/Ignore)</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="btn btn-primary btn-full"><i class="fa-solid fa-plus"></i> Add Override Rule</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 3: Mute list management -->
+                <div class="tab-content" id="tab-mutes">
+                    <div class="mutes-layout">
+                        <div class="mutes-form-row">
+                            <input type="text" id="mute-input" class="input-glass" placeholder="Enter email address or domain (e.g., swiggy.com)...">
+                            <button id="add-mute-btn" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Mute Sender</button>
+                        </div>
+                        
+                        <div class="mutes-list-container">
+                            <ul id="mutes-list" class="mutes-list">
+                                <!-- Dynamic muted senders list goes here -->
+                            </ul>
+                            <div id="mutes-empty-state" class="table-placeholder">
+                                <i class="fa-solid fa-bell"></i> Mute list is empty. You will receive summaries from all non-blacklisted senders.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 4: Historic run logs -->
+                <div class="tab-content" id="tab-history">
+                    <h3>Daily Digest Run History</h3>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Status</th>
+                                <th>Total Checked</th>
+                                <th>Important Count</th>
+                                <th>Ignored Count</th>
+                                <th class="col-actions">Content Preview</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-table-body">
+                            <!-- History logs go here -->
+                        </tbody>
+                    </table>
+                    <div id="history-empty-state" class="table-placeholder">
+                        <i class="fa-solid fa-history"></i> No digest compilation runs recorded in history logs.
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+    </main>
+
+    <!-- Modal for showing historical digest text content -->
+    <div id="digest-modal" class="modal hide">
+        <div class="modal-content glass">
+            <div class="modal-header">
+                <h3><i class="fa-brands fa-whatsapp text-green"></i> Sent Digest Content</h3>
+                <button class="modal-close" id="close-modal-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <pre id="modal-digest-text"></pre>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast Element -->
+    <div id="toast" class="toast hide">
+        <span id="toast-message">Preferences updated successfully.</span>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

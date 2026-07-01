@@ -1,0 +1,21 @@
+version: '3.8'
+
+services:
+  morningmail:
+    build: .
+    container_name: morningmail-ai
+    ports:
+      - "8000:8000"
+    volumes:
+      - sqlite_data:/app/data
+      - ./logs:/app/logs
+    env_file:
+      - .env
+    environment:
+      # Direct SQLite database file to the persistent docker volume path
+      - DATABASE_URL=sqlite:////app/data/morningmail.db
+    restart: unless-stopped
+
+volumes:
+  sqlite_data:
+    driver: local
